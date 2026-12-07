@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 {
     "name": "Colombia - Pre-configuración Factura Electrónica",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Accounting/Localizations",
     "summary": "Campos y datos de pre-configuración para la\
         Factura Electrónica en Colombia",
@@ -13,15 +13,13 @@
         "base",
         "base_address_extended",
         "l10n_co",
-        "l10n_latam_base",
         "l10n_latam_invoice_document",
         "account",
         "stock",
         "contacts",
     ],
     "data": [
-        "security/ir.model.access.csv",
-        "data/l10n_latam.identification.type.csv",
+        "security/ir.access.csv",
         "data/l10n_co_payment_method.xml",
         "data/l10n_co_responsibility_type.xml",
         "data/l10n_co_tax_type.xml",
@@ -31,7 +29,6 @@
         "data/product.unspsc.csv",
         "data/res.country.state.csv",
         "data/res.city.csv",
-        "data/res_bank.xml",
         "data/res_country.xml",
         "data/res_partner.xml",
         "data/uom.xml",

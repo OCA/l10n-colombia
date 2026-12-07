@@ -57,7 +57,7 @@
     <!-- Extend company address in header with DIAN fiscal info -->
     <template
         id="report_layout_dian_company_info"
-        inherit_id="web.external_layout_standard"
+        inherit_id="web.company_address_list"
     >
         <xpath expr="//ul[@name='company_address_list']" position="inside">
             <t

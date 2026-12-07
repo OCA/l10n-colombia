@@ -189,7 +189,7 @@ class AccountJournal(models.Model):
             service._get_numbering_range_response_process(self, values)
 
         except Exception as e:
-            _logger.error("Error querying numbering range: %s", str(e), exc_info=True)
+            _logger.exception("Error querying numbering range")
             self.message_post(
                 body=Markup(
                     f"""<p class='text-danger'>[ERROR] EDI - DIAN

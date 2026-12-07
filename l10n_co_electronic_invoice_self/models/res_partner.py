@@ -16,13 +16,13 @@ class ResPartner(models.Model):
             return (
                 partner.country_id,
                 partner.name,
-                partner.l10n_latam_identification_type_id,
-                partner.vat,
+                partner.l10n_co_dian_id_code,
+                partner.l10n_co_dian_id_value,
             )
         return (
             partner.country_id,
-            partner.vat,
-            partner.l10n_latam_identification_type_id,
+            partner.l10n_co_dian_id_value,
+            partner.l10n_co_dian_id_code,
             partner.l10n_co_regimen_fiscal,
             partner.l10n_co_responsibility_ids,
         )
@@ -37,9 +37,9 @@ class ResPartner(models.Model):
             missing.append(self.env._("País"))
         if not partner.name:
             missing.append(self.env._("Nombre"))
-        if not partner.l10n_latam_identification_type_id:
+        if not partner.l10n_co_dian_id_code:
             missing.append(self.env._("Tipo de identificación"))
-        if not partner.vat:
+        if not partner.l10n_co_dian_id_value:
             missing.append(self.env._("Número de identificación (NIT/CC/ID)"))
 
         is_foreign = partner.country_id.code != "CO"

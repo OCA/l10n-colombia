@@ -33,7 +33,7 @@
                     t-out="to"
                 />
             </soap:Header>
-            <soap:Body t-raw="body" />
+            <soap:Body t-out="body" />
         </soap:Envelope>
     </template>
 </odoo>

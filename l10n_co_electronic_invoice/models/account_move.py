@@ -56,8 +56,10 @@ class AccountMove(models.Model):
         selection=[
             (
                 "nc_1",
-                "NC - Devolución parcial de los bienes y/o "
-                "no aceptación parcial del servicio",
+                (
+                    "NC - Devolución parcial de los bienes y/o "
+                    "no aceptación parcial del servicio"
+                ),
             ),
             (
                 "nc_2",
@@ -130,7 +132,7 @@ class AccountMove(models.Model):
 
     @api.depends("l10n_latam_use_documents", "l10n_latam_document_type_id")
     def _compute_show_reset_to_draft_button(self):
-        super()._compute_show_reset_to_draft_button()
+        res = super()._compute_show_reset_to_draft_button()
         for move in self.filtered(
             lambda m: (
                 m.move_type in ("out_invoice", "out_refund", "in_invoice", "in_refund")
@@ -139,3 +141,4 @@ class AccountMove(models.Model):
         ):
             if move.l10n_co_dian_status in ("sent", "accepted"):
                 move.show_reset_to_draft_button = False
+        return res

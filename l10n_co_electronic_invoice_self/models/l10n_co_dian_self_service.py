@@ -8,8 +8,8 @@ import zipfile
 from collections import defaultdict
 from datetime import datetime, timedelta
 from hashlib import sha384
+from zoneinfo import ZoneInfo
 
-import pytz
 import requests
 import xmltodict
 from cryptography import x509
@@ -45,7 +45,7 @@ DEMO_KEY_PATH = "l10n_co_electronic_invoice_self/static/demo_private_key.pem"
 class L10nCoDianSelfService(models.AbstractModel):
     _name = "l10n_co.dian.self.service"
     _description = "Service to generate XML UBL and sign it for DIAN Colombia"
-    _inherit = ["account.edi.xml.ubl_21"]
+    _inherit = "account.edi.xml.ubl_21"
 
     # -------------------------------------------------------------------------
     # EDI Import (drag & drop / chatter)
@@ -115,7 +115,7 @@ class L10nCoDianSelfService(models.AbstractModel):
         try:
             signer = self._get_signer(move)
 
-            generation_date = datetime.now()
+            generation_date = fields.Datetime.now()
             move.l10n_co_dian_generation_date = generation_date
             xml_content, errors = self._export_invoice(move)
             if errors:
@@ -134,7 +134,7 @@ class L10nCoDianSelfService(models.AbstractModel):
 
             return signed_xml, signer
         except Exception as e:
-            _logger.error("Error al generar XML firmado: %s", str(e), exc_info=True)
+            _logger.exception("Error al generar XML firmado")
             raise UserError(
                 self.env._(
                     "Error al generar XML firmado: %(error)s",
@@ -173,6 +173,8 @@ class L10nCoDianSelfService(models.AbstractModel):
             body = self._build_wcf_body(action_url, zip_name, zip_b64, journal)
         else:
             body = xml_content
+        if isinstance(body, bytes):
+            body = body.decode("utf-8")
 
         soap_envelope = self.env["ir.qweb"]._render(
             "l10n_co_electronic_invoice_self.dian_soap_envelope",
@@ -183,7 +185,7 @@ class L10nCoDianSelfService(models.AbstractModel):
                 "created": created_time,
                 "expires": expires_time,
                 "action": action_url,
-                "body": body,
+                "body": Markup(body),
             },
         )
         signed_soap = signer._envelope_sign(str(soap_envelope))
@@ -256,7 +258,7 @@ class L10nCoDianSelfService(models.AbstractModel):
             {
                 "name": name,
                 "type": "binary",
-                "datas": base64.b64encode(content),
+                "raw": content,
                 "res_model": "account.move",
                 "res_id": move.id,
                 "mimetype": "application/xml",
@@ -399,7 +401,7 @@ class L10nCoDianSelfService(models.AbstractModel):
                 order="id desc",
             )
             if signed_xml_att:
-                signed_xml = base64.b64decode(signed_xml_att.datas)
+                signed_xml = bytes(signed_xml_att.raw)
                 attached_doc = self._build_attached_document_xml(
                     move,
                     signed_xml,
@@ -435,7 +437,7 @@ class L10nCoDianSelfService(models.AbstractModel):
         return XMLSigner(None, cert, key)
 
     def _get_security_timestamp(self, expires=5):
-        created_dt = datetime.now(pytz.UTC)
+        created_dt = datetime.now(ZoneInfo("UTC"))
         expires_dt = created_dt + timedelta(minutes=expires)
         created_time = created_dt.isoformat(timespec="milliseconds").replace(
             "+00:00", "Z"
@@ -528,7 +530,7 @@ class L10nCoDianSelfService(models.AbstractModel):
         Contains the signed invoice XML and the ApplicationResponse from DIAN.
         The AttachedDocument itself is also digitally signed (XAdES-EPES).
         """
-        now = datetime.now(pytz.timezone("America/Bogota"))
+        now = datetime.now(ZoneInfo("America/Bogota"))
         journal = move.journal_id
         is_test = journal.l10n_co_dian_operation_mode == "test"
         is_demo = journal._is_demo_mode()
@@ -554,9 +556,7 @@ class L10nCoDianSelfService(models.AbstractModel):
         supplier = move.company_id.partner_id
         supplier_vat, supplier_dv = supplier._l10n_co_get_vat_splited()
         supplier_vat = supplier_vat or ""
-        supplier_doc_code = (
-            supplier.l10n_latam_identification_type_id.l10n_co_document_code or "31"
-        )
+        supplier_doc_code = supplier.l10n_co_dian_id_code or "31"
         supplier_responsibilities = (
             ";".join(supplier.l10n_co_responsibility_ids.mapped("code")) or "R-99-PN"
         )
@@ -567,9 +567,7 @@ class L10nCoDianSelfService(models.AbstractModel):
         customer = move.partner_id.commercial_partner_id
         customer_vat, customer_dv = customer._l10n_co_get_vat_splited()
         customer_vat = customer_vat or ""
-        customer_doc_code = (
-            customer.l10n_latam_identification_type_id.l10n_co_document_code or "13"
-        )
+        customer_doc_code = customer.l10n_co_dian_id_code or "13"
         customer_responsibilities = (
             ";".join(customer.l10n_co_responsibility_ids.mapped("code")) or "R-99-PN"
         )
@@ -667,9 +665,7 @@ class L10nCoDianSelfService(models.AbstractModel):
 
         supplier = move.company_id.partner_id
         supplier_vat, supplier_dv = supplier._l10n_co_get_vat_splited()
-        supplier_doc_code = (
-            supplier.l10n_latam_identification_type_id.l10n_co_document_code or "31"
-        )
+        supplier_doc_code = supplier.l10n_co_dian_id_code or "31"
 
         template_values = {
             "profile_execution_id": profile_execution_id,
@@ -692,16 +688,28 @@ class L10nCoDianSelfService(models.AbstractModel):
         )
         return str(ar_xml)
 
-    def _build_demo_response(self, move, operation_mode):
-        """Build a simulated DIAN response for demonstration mode."""
+    def _build_demo_response(self, move, operation_mode, signed_xml=None):
+        """Build a simulated DIAN response for demonstration mode.
+
+        The simulated XmlDocumentKey is the CUFE/CUDE already computed in the
+        signed XML (or stored on the move), so the PDF, the QR and the XML agree.
+        """
         now = (
-            datetime.now(pytz.UTC)
+            datetime.now(ZoneInfo("UTC"))
             .isoformat(timespec="milliseconds")
             .replace("+00:00", "Z")
         )
 
         doc_name = move.name if move._name == "account.move" else "DEMO"
-        fake_cufe = sha384(f"DEMO-{doc_name}-{now}".encode()).hexdigest()
+        fake_cufe = False
+        if signed_xml:
+            uuid_node = etree.fromstring(signed_xml).find(".//{*}UUID")
+            if uuid_node is not None and uuid_node.text:
+                fake_cufe = uuid_node.text.strip()
+        if not fake_cufe and move._name == "account.move":
+            fake_cufe = move.l10n_co_edi_cufe_cude_ref
+        if not fake_cufe:
+            fake_cufe = sha384(f"DEMO-{doc_name}-{now}".encode()).hexdigest()
 
         if operation_mode == "test":
             template_id = (
@@ -728,7 +736,7 @@ class L10nCoDianSelfService(models.AbstractModel):
     def _build_demo_numbering_range_response(self):
         """Build simulated numbering range response for demo mode."""
         now = (
-            datetime.now(pytz.UTC)
+            datetime.now(ZoneInfo("UTC"))
             .isoformat(timespec="milliseconds")
             .replace("+00:00", "Z")
         )
@@ -876,7 +884,7 @@ class L10nCoDianSelfService(models.AbstractModel):
                 )
             return {"create_date": create_date}
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _logger.error("Error al procesar respuesta DIAN: %s", str(e))
             record.message_post(
                 body=Markup(f"""<p>[ERROR] EDI - DIAN<br/>Error al \
@@ -1092,7 +1100,7 @@ class L10nCoDianSelfService(models.AbstractModel):
 
             return {"create_date": create_date}
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _logger.error("Error al procesar respuesta DIAN: %s", str(e))
             record.message_post(
                 body=Markup(
@@ -1110,7 +1118,7 @@ class L10nCoDianSelfService(models.AbstractModel):
         return super()._export_invoice_constraints(invoice, vals)
 
     def _add_invoice_header_nodes(self, document_node, vals):
-        super()._add_invoice_header_nodes(document_node, vals)
+        res = super()._add_invoice_header_nodes(document_node, vals)
         invoice = vals["invoice"]
         is_nc_nd_no_ref = (
             invoice.move_type in ("out_refund", "in_refund")
@@ -1151,14 +1159,14 @@ class L10nCoDianSelfService(models.AbstractModel):
                 },
                 "cbc:IssueDate": {
                     "_text": invoice.l10n_co_dian_generation_date.astimezone(
-                        pytz.timezone("America/Bogota")
+                        ZoneInfo("America/Bogota")
                     )
                     .date()
                     .isoformat()
                 },
                 "cbc:IssueTime": {
                     "_text": invoice.l10n_co_dian_generation_date.astimezone(
-                        pytz.timezone("America/Bogota")
+                        ZoneInfo("America/Bogota")
                     )
                     .isoformat(timespec="seconds")
                     .split("T")[1]
@@ -1238,9 +1246,10 @@ class L10nCoDianSelfService(models.AbstractModel):
                 else None,
             }
         )
+        return res
 
     def _add_invoice_config_vals(self, vals):
-        super()._add_invoice_config_vals(vals)
+        res = super()._add_invoice_config_vals(vals)
         invoice = vals["invoice"]
 
         vals.update(
@@ -1256,11 +1265,13 @@ class L10nCoDianSelfService(models.AbstractModel):
                 "fixed_taxes_as_allowance_charges": False,
             }
         )
+        return res
 
     def _add_invoice_base_lines_vals(self, vals):
-        super()._add_invoice_base_lines_vals(vals)
+        res = super()._add_invoice_base_lines_vals(vals)
         for base_line in vals["base_lines"]:
             self._transform_iva_withholding_base_amount(base_line)
+        return res
 
     def _transform_iva_withholding_base_amount(self, base_line):
         def get_tax_data(tax_code):
@@ -1381,9 +1392,7 @@ class L10nCoDianSelfService(models.AbstractModel):
                 code = tax.l10n_co_tax_type_id.code
                 if code:
                     return code == tax_code
-                if tax_code == "01" and tax.amount > 0:
-                    return True
-                return False
+                return bool(tax_code == "01" and tax.amount > 0)
 
             agg = self.env["account.tax"]._aggregate_base_lines_tax_details(
                 vals["base_lines"], grouping_function
@@ -1459,14 +1468,15 @@ class L10nCoDianSelfService(models.AbstractModel):
         return document_node
 
     def _add_invoice_accounting_supplier_party_nodes(self, document_node, vals):
-        super()._add_invoice_accounting_supplier_party_nodes(document_node, vals)
+        res = super()._add_invoice_accounting_supplier_party_nodes(document_node, vals)
         partner = vals["supplier"]
         document_node["cac:AccountingSupplierParty"]["cbc:AdditionalAccountID"] = {
             "_text": "1" if partner.is_company else "2"
         }
+        return res
 
     def _add_invoice_accounting_customer_party_nodes(self, document_node, vals):
-        super()._add_invoice_accounting_customer_party_nodes(document_node, vals)
+        res = super()._add_invoice_accounting_customer_party_nodes(document_node, vals)
         commercial = vals["customer"].commercial_partner_id
         is_company = commercial.is_company
         document_node["cac:AccountingCustomerParty"]["cbc:AdditionalAccountID"] = {
@@ -1479,6 +1489,7 @@ class L10nCoDianSelfService(models.AbstractModel):
                 "cbc:FirstName": {"_text": commercial.name or ""},
                 "cbc:FamilyName": {"_text": commercial.name or ""},
             }
+        return res
 
     def _add_invoice_payment_means_nodes(self, document_node, vals):
         invoice = vals["invoice"]
@@ -1547,7 +1558,7 @@ class L10nCoDianSelfService(models.AbstractModel):
             },
         }
 
-    REGIMEN_TO_TAX_SCHEME = {
+    REGIMEN_TO_TAX_SCHEME = {  # noqa: RUF012
         "48": ("01", "IVA"),  # Responsable IVA
         "49": ("ZZ", "No aplica"),  # No responsable IVA
     }
@@ -1587,7 +1598,7 @@ class L10nCoDianSelfService(models.AbstractModel):
 
         if is_foreign:
             doc_code = (
-                commercial_partner.l10n_latam_identification_type_id.l10n_co_document_code
+                commercial_partner.l10n_co_dian_id_code
                 or "42"  # Default: ID Extranjera
             )
             return {
@@ -1650,7 +1661,7 @@ class L10nCoDianSelfService(models.AbstractModel):
             }
 
         doc_code = (
-            commercial_partner.l10n_latam_identification_type_id.l10n_co_document_code
+            commercial_partner.l10n_co_dian_id_code
             or "13"  # Default: Cédula de ciudadanía
         )
 
@@ -1867,7 +1878,7 @@ class L10nCoDianSelfService(models.AbstractModel):
             document_node["cac:WithholdingTaxTotal"] = withholding_nodes
 
     def _add_invoice_monetary_total_nodes(self, document_node, vals):
-        super()._add_invoice_monetary_total_nodes(document_node, vals)
+        res = super()._add_invoice_monetary_total_nodes(document_node, vals)
         prepaid_amount = sum(p["amount"] for p in vals["prepayments"])
         monetary_total_tag = self._get_tags_for_document_type(vals)["monetary_total"]
         document_node[monetary_total_tag].update(
@@ -1886,6 +1897,7 @@ class L10nCoDianSelfService(models.AbstractModel):
                 },
             }
         )
+        return res
 
     def _get_tax_subtotal_node(self, vals):
         tax_details = vals["tax_details"]
@@ -1942,11 +1954,12 @@ class L10nCoDianSelfService(models.AbstractModel):
         pass
 
     def _add_document_line_amount_nodes(self, line_node, vals):
-        super()._add_document_line_amount_nodes(line_node, vals)
+        res = super()._add_document_line_amount_nodes(line_node, vals)
         base_line = vals["base_line"]
         uom = base_line["product_uom_id"].unece_code_id.code or "94"
         quantity_tag = self._get_tags_for_document_type(vals)["line_quantity"]
         line_node[quantity_tag]["unitCode"] = uom
+        return res
 
     def _add_invoice_line_note_nodes(self, line_node, vals):
         invoice = vals["invoice"]
@@ -1958,7 +1971,7 @@ Concepto de: {base_line['product_id'].name}"
             }
 
     def _add_invoice_line_period_nodes(self, line_node, vals):
-        super()._add_invoice_line_period_nodes(line_node, vals)
+        res = super()._add_invoice_line_period_nodes(line_node, vals)
         line = vals["base_line"]["record"]
         invoice = vals["invoice"]
         is_support_document = invoice.journal_id._is_support_document_type()
@@ -1968,6 +1981,7 @@ Concepto de: {base_line['product_id'].name}"
                 "cbc:DescriptionCode": {"_text": 1},
                 "cbc:Description": {"_text": "Por operación"},
             }
+        return res
 
     def _add_document_line_tax_total_nodes(self, line_node, vals):
         base_unit_measure_by_grouping_key = defaultdict(float)
@@ -2035,7 +2049,7 @@ Concepto de: {base_line['product_id'].name}"
             line_node["cac:WithholdingTaxTotal"] = withholding_nodes
 
     def _add_invoice_line_item_nodes(self, line_node, vals):
-        super()._add_invoice_line_item_nodes(line_node, vals)
+        res = super()._add_invoice_line_item_nodes(line_node, vals)
         base_line = vals["base_line"]
         line = base_line["record"]
         invoice = vals["invoice"]
@@ -2088,6 +2102,7 @@ Concepto de: {base_line['product_id'].name}"
                     "schemeName": "GTIN",
                 }
             }
+        return res
 
     def _get_line_discount_allowance_charge_node(self, vals):
         discount_node = super()._get_line_discount_allowance_charge_node(vals)
@@ -2103,13 +2118,14 @@ Concepto de: {base_line['product_id'].name}"
         return discount_node
 
     def _add_document_line_price_nodes(self, line_node, vals):
-        super()._add_document_line_price_nodes(line_node, vals)
+        res = super()._add_document_line_price_nodes(line_node, vals)
         base_line = vals["base_line"]
         uom = base_line["product_uom_id"].unece_code_id.code or "94"
         line_node["cac:Price"]["cbc:BaseQuantity"] = {
             "_text": base_line["quantity"],
             "unitCode": uom,
         }
+        return res
 
     def _get_document_nsmap(self, vals):
         nsmap = super()._get_document_nsmap(vals)
@@ -2174,7 +2190,7 @@ Concepto de: {base_line['product_id'].name}"
             _operation_mode,
             software_id,
             software_pin,
-            technical_key,
+            _technical_key,
             resolution,
             start_date,
             end_date,

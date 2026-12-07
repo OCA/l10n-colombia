@@ -7,7 +7,7 @@
     <record id="product_uom_form_view_inherit" model="ir.ui.view">
         <field name="name">product_uom_form_view_inherit</field>
         <field name="model">uom.uom</field>
-        <field name="inherit_id" ref="uom.product_uom_form_view" />
+        <field name="inherit_id" ref="uom.uom_uom_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//sheet/group" position='inside'>
                 <group name="l10n_co_uom" string="Colombia UOM">

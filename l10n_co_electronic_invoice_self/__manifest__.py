@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 {
     "name": "Colombia - Factura Electrónica Software Propio",
-    "version": "19.0.2.0.0",
+    "version": "20.0.1.0.0",
     "category": "Accounting/Localizations",
     "summary": "Integración con la DIAN Colombia para la emisión\
         de Facturas Electrónicas en modo de operación software propio",
@@ -16,7 +16,7 @@
         "certificate",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/account_edi_format_data.xml",
         "data/ir_sequence_data.xml",
         "templates/soap_envelope.xml",

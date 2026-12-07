@@ -4,8 +4,8 @@ import logging
 import uuid
 from datetime import datetime
 from hashlib import sha384
+from zoneinfo import ZoneInfo
 
-import pytz
 import requests
 import xmltodict
 from lxml import etree
@@ -316,7 +316,7 @@ class L10nCoRadianEventWizard(models.TransientModel):
 
         etree.SubElement(root, etree.QName(NS_CBC, "ID")).text = event_id
 
-        now = datetime.now(pytz.timezone("America/Bogota"))
+        now = datetime.now(ZoneInfo("America/Bogota"))
         issue_date = now.date().isoformat()
         issue_time = now.isoformat(timespec="seconds").split("T")[1]
         cude_input = (
@@ -440,7 +440,7 @@ class L10nCoRadianEventWizard(models.TransientModel):
                 "created": created_time,
                 "expires": expires_time,
                 "action": action,
-                "body": zip_content,
+                "body": Markup(zip_content),
             },
         )
 
@@ -460,7 +460,7 @@ class L10nCoRadianEventWizard(models.TransientModel):
     def _build_demo_radian_response(self, move):
         """Construir respuesta RADIAN simulada para modo demo."""
         now = (
-            datetime.now(pytz.UTC)
+            datetime.now(ZoneInfo("UTC"))
             .isoformat(timespec="milliseconds")
             .replace("+00:00", "Z")
         )
@@ -537,7 +537,7 @@ demostración para factura {move.name}</b:StatusMessage>
                     ),
                 )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _logger.error("Error al procesar respuesta RADIAN: %s", str(e))
             move.message_post(
                 body=Markup(

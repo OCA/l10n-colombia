@@ -8,6 +8,7 @@ from lxml import etree
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import SQL
 
 try:
     import qrcode
@@ -105,7 +106,7 @@ class AccountMove(models.Model):
 
     @api.depends("l10n_latam_available_document_type_ids")
     def _compute_l10n_latam_document_type(self):
-        super()._compute_l10n_latam_document_type()
+        res = super()._compute_l10n_latam_document_type()
         for move in self.filtered(
             lambda m: (
                 m.state == "draft"
@@ -121,6 +122,7 @@ class AccountMove(models.Model):
                 preferred = doc_types.filtered(lambda d: d.code == "05")
             if preferred and move.l10n_latam_document_type_id not in preferred:
                 move.l10n_latam_document_type_id = preferred[0]
+        return res
 
     def _is_l10n_co_electronic_document_enabled(self):
         """Return True if the journal is configured for CO e-docs."""
@@ -305,7 +307,7 @@ class AccountMove(models.Model):
         self.ensure_one()
         try:
             start_date, end_date = self.journal_id._get_electronic_document_dates()
-        except Exception:
+        except Exception:  # noqa: BLE001
             return ""
         if start_date and end_date:
             return f"{start_date.isoformat()} a {end_date.isoformat()}"
@@ -318,7 +320,7 @@ class AccountMove(models.Model):
             prefix, start, end = (
                 self.journal_id._get_electronic_document_numbering_range()
             )
-        except Exception:
+        except Exception:  # noqa: BLE001
             return ""
         if not (prefix and start):
             return ""
@@ -360,15 +362,16 @@ class AccountMove(models.Model):
         return ", ".join(parts)
 
     def _get_last_sequence_domain(self, relaxed=False):
-        where_string, param = super()._get_last_sequence_domain(relaxed)
+        # Odoo 20: el dominio es un objeto SQL, no la tupla (where_string, param).
+        condition = super()._get_last_sequence_domain(relaxed)
         if (
-            self.company_id.account_fiscal_country_id.code == "CO"
+            condition
+            and self.company_id.account_fiscal_country_id.code == "CO"
             and self.l10n_latam_use_documents
         ):
-            where_string += (
-                " AND l10n_latam_document_type_id = %(l10n_latam_document_type_id)s"
+            condition = SQL(
+                "%s AND l10n_latam_document_type_id = %s",
+                condition,
+                self.l10n_latam_document_type_id.id or 0,
             )
-            param["l10n_latam_document_type_id"] = (
-                self.l10n_latam_document_type_id.id or 0
-            )
-        return where_string, param
+        return condition

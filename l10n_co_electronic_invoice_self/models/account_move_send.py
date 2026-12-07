@@ -1,6 +1,5 @@
 # Copyright 2025 IKU Solutions - Yan Chirino <yan.chirino@iku.solutions>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-import base64
 import io
 import logging
 import zipfile
@@ -78,7 +77,7 @@ class AccountMoveSend(models.AbstractModel):
                 {
                     "name": f"{move.name}.pdf",
                     "type": "binary",
-                    "datas": base64.b64encode(pdf_content),
+                    "raw": pdf_content,
                     "res_model": "account.move",
                     "res_id": move.id,
                     "mimetype": "application/pdf",
@@ -87,11 +86,11 @@ class AccountMoveSend(models.AbstractModel):
 
         zip_buffer = io.BytesIO()
         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-            xml_data = base64.b64decode(ad_attachment.datas)
+            xml_data = bytes(ad_attachment.raw)
             zf.writestr(ad_attachment.name, xml_data)
 
-            if pdf_attachment and pdf_attachment.datas:
-                pdf_data = base64.b64decode(pdf_attachment.datas)
+            if pdf_attachment and pdf_attachment.raw:
+                pdf_data = bytes(pdf_attachment.raw)
                 pdf_name = pdf_attachment.name or f"{move.name}.pdf"
                 zf.writestr(pdf_name, pdf_data)
 
@@ -102,7 +101,7 @@ class AccountMoveSend(models.AbstractModel):
             {
                 "name": zip_name,
                 "type": "binary",
-                "datas": base64.b64encode(zip_bytes),
+                "raw": zip_bytes,
                 "res_model": "account.move",
                 "res_id": move.id,
                 "mimetype": "application/zip",

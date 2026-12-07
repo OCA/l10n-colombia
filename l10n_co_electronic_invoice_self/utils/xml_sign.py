@@ -6,8 +6,8 @@ import logging
 import random
 import uuid
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
-import pytz
 import xmlsig
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import Encoding
@@ -105,8 +105,8 @@ class XMLSigner:
             signed_properties, etree.QName(etsi, "SignedSignatureProperties")
         )
 
-        bogota_tz = pytz.timezone("America/Bogota")
-        now = datetime.now(pytz.utc).astimezone(bogota_tz)
+        bogota_tz = ZoneInfo("America/Bogota")
+        now = datetime.now(ZoneInfo("UTC")).astimezone(bogota_tz)
         etree.SubElement(
             signed_signature_properties, etree.QName(etsi, "SigningTime")
         ).text = now.isoformat(timespec="milliseconds")
@@ -218,7 +218,7 @@ class XMLSigner:
             )
 
             if sign is None:
-                raise Exception(
+                raise ValueError(
                     "Ocurrió un error al crear plantilla para firma digital."
                 )
 

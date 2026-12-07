@@ -1,6 +1,5 @@
 # Copyright 2025 IKU Solutions - Yan Chirino <yan.chirino@iku.solutions>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-import base64
 import logging
 
 from odoo import models
@@ -323,7 +322,9 @@ class AccountEdiFormat(models.Model):
                 )
 
                 if is_demo:
-                    response = service._build_demo_response(move, mode)
+                    response = service._build_demo_response(
+                        move, mode, signed_xml=signed_xml
+                    )
                 else:
                     response = service._send_to_dian(journal, soap)
                 service._save_audit_attachment(move, "respuesta_dian", response)
@@ -371,12 +372,7 @@ class AccountEdiFormat(models.Model):
                     result[move] = {"success": True}
 
             except Exception as e:
-                _logger.error(
-                    "Error processing Colombian EDI for %s: %s",
-                    move.name,
-                    str(e),
-                    exc_info=True,
-                )
+                _logger.exception("Error processing Colombian EDI for %s", move.name)
                 result[move] = {
                     "error": str(e),
                     "blocking_level": "error",
@@ -428,4 +424,4 @@ class AccountEdiFormat(models.Model):
                 limit=1,
                 order="id desc",
             )
-        return base64.b64decode(att.datas) if att else b""
+        return bytes(att.raw) if att else b""

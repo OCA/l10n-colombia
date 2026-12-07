@@ -28,7 +28,8 @@ class ResPartner(models.Model):
         For other types without hyphen: '12345678' → ('12345678', None)
         """
         self.ensure_one()
-        vat = self.vat or ""
+        # Odoo 20: el número va en vat (NIT) o en additional_identifiers (CC, CE...).
+        vat = self.vat or self.l10n_co_dian_id_value or ""
         if "-" in vat:
             parts = vat.split("-", 1)
             return parts[0], parts[1]
