@@ -145,17 +145,17 @@
                       and o.l10n_latam_document_type_id"
             >
                 <div class="row mb-2" style="font-size: 0.85em;">
-                    <div class="col" t-if="o.l10n_co_payment_term">
+                    <div t-if="o.l10n_co_payment_term" class="col">
                         <strong>Forma de Pago:</strong>
                         <span
                             t-out="dict(o._fields['l10n_co_payment_term'].selection).get(o.l10n_co_payment_term, '')"
                         />
                     </div>
-                    <div class="col" t-if="o.l10n_co_payment_method_id">
+                    <div t-if="o.l10n_co_payment_method_id" class="col">
                         <strong>Medio de Pago:</strong>
                         <span t-field="o.l10n_co_payment_method_id.name" />
                     </div>
-                    <div class="col" t-if="o.l10n_co_dian_generation_date">
+                    <div t-if="o.l10n_co_dian_generation_date" class="col">
                         <strong>Fecha/Hora Generación:</strong>
                         <span
                             t-field="o.l10n_co_dian_generation_date"
@@ -187,7 +187,7 @@
                             <span t-field="ref_invoice.invoice_date" />
                         </t>
                     </div>
-                    <div class="col" t-if="o.l10n_co_discrepancy_response_code">
+                    <div t-if="o.l10n_co_discrepancy_response_code" class="col">
                         <strong>Concepto de Corrección:</strong>
                         <span
                             t-out="dict(o._fields['l10n_co_discrepancy_response_code'].selection).get(o.l10n_co_discrepancy_response_code, '')"
@@ -219,9 +219,9 @@
     >
         <xpath expr="//div[@name='qr_code_placeholder']" position="replace">
             <div
-                name="qr_code_placeholder"
                 id="oe_structure_l10n_co_qr_placeholder"
                 class="oe_structure"
+                name="qr_code_placeholder"
             />
         </xpath>
         <xpath expr="//div[@id='qrcode']" position="replace">
@@ -296,11 +296,11 @@
                     t-value="o.display_qr_code and o.amount_residual > 0"
                 />
                 <div
+                    t-if="show_qr"
                     id="qrcode"
                     class="d-flex mb-3 avoid-page-break-inside"
-                    t-if="show_qr"
                 >
-                    <div class="qrcode me-3" id="qrcode_image">
+                    <div id="qrcode_image" class="qrcode me-3">
                         <t
                             t-set="qr_code_url"
                             t-value="o._generate_qr_code(silent_errors=True)"
@@ -310,9 +310,9 @@
                         </p>
                     </div>
                     <div
-                        class="d-inline text-muted lh-sm fst-italic"
-                        id="qrcode_info"
                         t-if="qr_code_url"
+                        id="qrcode_info"
+                        class="d-inline text-muted lh-sm fst-italic"
                     >
                         <p>Scan this QR Code with<br />your banking application</p>
                     </div>

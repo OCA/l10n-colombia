@@ -20,17 +20,17 @@
 
             <!-- ID del documento -->
             <cbc:ID>
-                <t t-esc="credit_note.name" />
+                <t t-out="credit_note.name" />
             </cbc:ID>
 
             <!-- Fecha de emisión -->
             <cbc:IssueDate>
-                <t t-esc="credit_note.invoice_date" />
+                <t t-out="credit_note.invoice_date" />
             </cbc:IssueDate>
 
             <!-- Moneda del documento -->
             <cbc:DocumentCurrencyCode>
-                <t t-esc="credit_note.currency_id.name" />
+                <t t-out="credit_note.currency_id.name" />
             </cbc:DocumentCurrencyCode>
 
             <!-- Referencia a la factura original -->
@@ -38,10 +38,10 @@
                 <cac:BillingReference>
                     <cac:InvoiceDocumentReference>
                         <cbc:ID>
-                            <t t-esc="credit_note.reversed_entry_id.name" />
+                            <t t-out="credit_note.reversed_entry_id.name" />
                         </cbc:ID>
                         <cbc:IssueDate>
-                            <t t-esc="credit_note.reversed_entry_id.invoice_date" />
+                            <t t-out="credit_note.reversed_entry_id.invoice_date" />
                         </cbc:IssueDate>
                     </cac:InvoiceDocumentReference>
                 </cac:BillingReference>
@@ -52,15 +52,15 @@
                 <cac:Party>
                     <cac:PartyName>
                         <cbc:Name>
-                            <t t-esc="company.name" />
+                            <t t-out="company.name" />
                         </cbc:Name>
                     </cac:PartyName>
                     <cac:PartyTaxScheme>
                         <cbc:RegistrationName>
-                            <t t-esc="company.name" />
+                            <t t-out="company.name" />
                         </cbc:RegistrationName>
                         <cbc:CompanyID>
-                            <t t-esc="company.vat" />
+                            <t t-out="company.vat" />
                         </cbc:CompanyID>
                         <cac:TaxScheme>
                             <cbc:ID>01</cbc:ID>
@@ -75,15 +75,15 @@
                 <cac:Party>
                     <cac:PartyName>
                         <cbc:Name>
-                            <t t-esc="partner.name" />
+                            <t t-out="partner.name" />
                         </cbc:Name>
                     </cac:PartyName>
                     <cac:PartyTaxScheme>
                         <cbc:RegistrationName>
-                            <t t-esc="partner.name" />
+                            <t t-out="partner.name" />
                         </cbc:RegistrationName>
                         <cbc:CompanyID>
-                            <t t-esc="partner.vat" />
+                            <t t-out="partner.vat" />
                         </cbc:CompanyID>
                         <cac:TaxScheme>
                             <cbc:ID>01</cbc:ID>
@@ -100,28 +100,28 @@
             >
                 <cac:CreditNoteLine>
                     <cbc:ID>
-                        <t t-esc="line_index + 1" />
+                        <t t-out="line_index + 1" />
                     </cbc:ID>
                     <cbc:CreditedQuantity
                         t-att-unitCode="line.product_uom_id.unece_code_id.code or 'NIU'"
                     >
-                        <t t-esc="abs(line.quantity)" />
+                        <t t-out="abs(line.quantity)" />
                     </cbc:CreditedQuantity>
                     <cbc:LineExtensionAmount
                         t-att-currencyID="credit_note.currency_id.name"
                     >
-                        <t t-esc="abs(line.price_subtotal)" />
+                        <t t-out="abs(line.price_subtotal)" />
                     </cbc:LineExtensionAmount>
 
                     <!-- Producto/Servicio -->
                     <cac:Item>
                         <cbc:Description>
-                            <t t-esc="line.name" />
+                            <t t-out="line.name" />
                         </cbc:Description>
                         <cac:SellersItemIdentification>
                             <cbc:ID>
                                 <t
-                                    t-esc="line.product_id.default_code or line.product_id.id"
+                                    t-out="line.product_id.default_code or line.product_id.id"
                                 />
                             </cbc:ID>
                         </cac:SellersItemIdentification>
@@ -132,7 +132,7 @@
                         <cbc:PriceAmount
                             t-att-currencyID="credit_note.currency_id.name"
                         >
-                            <t t-esc="abs(line.price_unit)" />
+                            <t t-out="abs(line.price_unit)" />
                         </cbc:PriceAmount>
                         <cbc:BaseQuantity
                             t-att-unitCode="line.product_uom_id.unece_code_id.code or 'NIU'"
@@ -146,16 +146,16 @@
                 <cbc:LineExtensionAmount
                     t-att-currencyID="credit_note.currency_id.name"
                 >
-                    <t t-esc="abs(credit_note.amount_untaxed)" />
+                    <t t-out="abs(credit_note.amount_untaxed)" />
                 </cbc:LineExtensionAmount>
                 <cbc:TaxExclusiveAmount t-att-currencyID="credit_note.currency_id.name">
-                    <t t-esc="abs(credit_note.amount_untaxed)" />
+                    <t t-out="abs(credit_note.amount_untaxed)" />
                 </cbc:TaxExclusiveAmount>
                 <cbc:TaxInclusiveAmount t-att-currencyID="credit_note.currency_id.name">
-                    <t t-esc="abs(credit_note.amount_total)" />
+                    <t t-out="abs(credit_note.amount_total)" />
                 </cbc:TaxInclusiveAmount>
                 <cbc:PayableAmount t-att-currencyID="credit_note.currency_id.name">
-                    <t t-esc="abs(credit_note.amount_total)" />
+                    <t t-out="abs(credit_note.amount_total)" />
                 </cbc:PayableAmount>
             </cac:LegalMonetaryTotal>
         </CreditNote>

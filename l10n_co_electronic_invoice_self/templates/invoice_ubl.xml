@@ -20,12 +20,12 @@
 
             <!-- ID del documento -->
             <cbc:ID>
-                <t t-esc="invoice.name" />
+                <t t-out="invoice.name" />
             </cbc:ID>
 
             <!-- Fecha de emisión -->
             <cbc:IssueDate>
-                <t t-esc="invoice.invoice_date" />
+                <t t-out="invoice.invoice_date" />
             </cbc:IssueDate>
 
             <!-- Tipo de documento -->
@@ -33,7 +33,7 @@
 
             <!-- Moneda del documento -->
             <cbc:DocumentCurrencyCode>
-                <t t-esc="invoice.currency_id.name" />
+                <t t-out="invoice.currency_id.name" />
             </cbc:DocumentCurrencyCode>
 
             <!-- Proveedor (Empresa emisora) -->
@@ -41,15 +41,15 @@
                 <cac:Party>
                     <cac:PartyName>
                         <cbc:Name>
-                            <t t-esc="company.name" />
+                            <t t-out="company.name" />
                         </cbc:Name>
                     </cac:PartyName>
                     <cac:PartyTaxScheme>
                         <cbc:RegistrationName>
-                            <t t-esc="company.name" />
+                            <t t-out="company.name" />
                         </cbc:RegistrationName>
                         <cbc:CompanyID>
-                            <t t-esc="company.vat" />
+                            <t t-out="company.vat" />
                         </cbc:CompanyID>
                         <cac:TaxScheme>
                             <cbc:ID>01</cbc:ID>
@@ -64,15 +64,15 @@
                 <cac:Party>
                     <cac:PartyName>
                         <cbc:Name>
-                            <t t-esc="partner.name" />
+                            <t t-out="partner.name" />
                         </cbc:Name>
                     </cac:PartyName>
                     <cac:PartyTaxScheme>
                         <cbc:RegistrationName>
-                            <t t-esc="partner.name" />
+                            <t t-out="partner.name" />
                         </cbc:RegistrationName>
                         <cbc:CompanyID>
-                            <t t-esc="partner.vat" />
+                            <t t-out="partner.vat" />
                         </cbc:CompanyID>
                         <cac:TaxScheme>
                             <cbc:ID>01</cbc:ID>
@@ -89,28 +89,28 @@
             >
                 <cac:InvoiceLine>
                     <cbc:ID>
-                        <t t-esc="line_index + 1" />
+                        <t t-out="line_index + 1" />
                     </cbc:ID>
                     <cbc:InvoicedQuantity
                         t-att-unitCode="line.product_uom_id.unece_code_id.code or 'NIU'"
                     >
-                        <t t-esc="line.quantity" />
+                        <t t-out="line.quantity" />
                     </cbc:InvoicedQuantity>
                     <cbc:LineExtensionAmount
                         t-att-currencyID="invoice.currency_id.name"
                     >
-                        <t t-esc="line.price_subtotal" />
+                        <t t-out="line.price_subtotal" />
                     </cbc:LineExtensionAmount>
 
                     <!-- Producto/Servicio -->
                     <cac:Item>
                         <cbc:Description>
-                            <t t-esc="line.name" />
+                            <t t-out="line.name" />
                         </cbc:Description>
                         <cac:SellersItemIdentification>
                             <cbc:ID>
                                 <t
-                                    t-esc="line.product_id.default_code or line.product_id.id"
+                                    t-out="line.product_id.default_code or line.product_id.id"
                                 />
                             </cbc:ID>
                         </cac:SellersItemIdentification>
@@ -119,7 +119,7 @@
                     <!-- Precio -->
                     <cac:Price>
                         <cbc:PriceAmount t-att-currencyID="invoice.currency_id.name">
-                            <t t-esc="line.price_unit" />
+                            <t t-out="line.price_unit" />
                         </cbc:PriceAmount>
                         <cbc:BaseQuantity
                             t-att-unitCode="line.product_uom_id.unece_code_id.code or 'NIU'"
@@ -131,16 +131,16 @@
             <!-- Totales -->
             <cac:LegalMonetaryTotal>
                 <cbc:LineExtensionAmount t-att-currencyID="invoice.currency_id.name">
-                    <t t-esc="invoice.amount_untaxed" />
+                    <t t-out="invoice.amount_untaxed" />
                 </cbc:LineExtensionAmount>
                 <cbc:TaxExclusiveAmount t-att-currencyID="invoice.currency_id.name">
-                    <t t-esc="invoice.amount_untaxed" />
+                    <t t-out="invoice.amount_untaxed" />
                 </cbc:TaxExclusiveAmount>
                 <cbc:TaxInclusiveAmount t-att-currencyID="invoice.currency_id.name">
-                    <t t-esc="invoice.amount_total" />
+                    <t t-out="invoice.amount_total" />
                 </cbc:TaxInclusiveAmount>
                 <cbc:PayableAmount t-att-currencyID="invoice.currency_id.name">
-                    <t t-esc="invoice.amount_total" />
+                    <t t-out="invoice.amount_total" />
                 </cbc:PayableAmount>
             </cac:LegalMonetaryTotal>
         </Invoice>

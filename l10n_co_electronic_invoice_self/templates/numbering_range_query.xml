@@ -10,13 +10,13 @@
     >
         <wcf:GetNumberingRange xmlns:wcf="http://wcf.dian.colombia">
             <wcf:accountCode>
-                <t t-esc="record.company_id.vat.replace('.', '').split('-')[0]" />
+                <t t-out="record.company_id.vat.replace('.', '').split('-')[0]" />
             </wcf:accountCode>
             <wcf:accountCodeT>
-                <t t-esc="record.company_id.vat.replace('.', '').split('-')[0]" />
+                <t t-out="record.company_id.vat.replace('.', '').split('-')[0]" />
             </wcf:accountCodeT>
             <wcf:softwareCode>
-                <t t-esc="record.l10n_co_dian_software_identification" />
+                <t t-out="record.l10n_co_dian_software_identification" />
             </wcf:softwareCode>
         </wcf:GetNumberingRange>
     </template>
