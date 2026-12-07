@@ -188,9 +188,11 @@ class AccountEdiFormat(models.Model):
                 )
             )
         products_no_brand = move.invoice_line_ids.filtered(
-            lambda ln: ln.display_type == "product"
-            and ln.product_id
-            and not ln.product_id.product_brand
+            lambda ln: (
+                ln.display_type == "product"
+                and ln.product_id
+                and not ln.product_id.product_brand
+            )
         ).mapped("product_id.name")
         if products_no_brand:
             errors.append(
@@ -201,9 +203,11 @@ class AccountEdiFormat(models.Model):
                 )
             )
         products_no_model = move.invoice_line_ids.filtered(
-            lambda ln: ln.display_type == "product"
-            and ln.product_id
-            and not ln.product_id.product_model
+            lambda ln: (
+                ln.display_type == "product"
+                and ln.product_id
+                and not ln.product_id.product_model
+            )
         ).mapped("product_id.name")
         if products_no_model:
             errors.append(

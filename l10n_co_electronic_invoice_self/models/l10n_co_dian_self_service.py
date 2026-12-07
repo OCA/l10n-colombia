@@ -880,7 +880,7 @@ class L10nCoDianSelfService(models.AbstractModel):
             _logger.error("Error al procesar respuesta DIAN: %s", str(e))
             record.message_post(
                 body=Markup(f"""<p>[ERROR] EDI - DIAN<br/>Error al \
-                    procesar respuesta. <b>{str(e)}</b></p>"""),
+                    procesar respuesta. <b>{e!s}</b></p>"""),
             )
             return {"create_date": fields.Datetime.now()}
 
@@ -1097,7 +1097,7 @@ class L10nCoDianSelfService(models.AbstractModel):
             record.message_post(
                 body=Markup(
                     f"""<p class='text-danger'>[ERROR] EDI - DIAN<br/>Error al
-                    procesar respuesta. <b>{str(e)}</b></p>"""
+                    procesar respuesta. <b>{e!s}</b></p>"""
                 ),
             )
             return {"create_date": fields.Datetime.now()}
@@ -1238,7 +1238,6 @@ class L10nCoDianSelfService(models.AbstractModel):
                 else None,
             }
         )
-        return
 
     def _add_invoice_config_vals(self, vals):
         super()._add_invoice_config_vals(vals)
@@ -1257,13 +1256,11 @@ class L10nCoDianSelfService(models.AbstractModel):
                 "fixed_taxes_as_allowance_charges": False,
             }
         )
-        return
 
     def _add_invoice_base_lines_vals(self, vals):
         super()._add_invoice_base_lines_vals(vals)
         for base_line in vals["base_lines"]:
             self._transform_iva_withholding_base_amount(base_line)
-        return
 
     def _transform_iva_withholding_base_amount(self, base_line):
         def get_tax_data(tax_code):
@@ -1282,7 +1279,6 @@ class L10nCoDianSelfService(models.AbstractModel):
             tax_data_05["base_amount"] = (
                 tax_data_01["tax_amount"] if tax_data_01 else 0.0
             )
-        return
 
     def _add_invoice_tax_grouping_function_vals(self, vals):
         invoice = vals["invoice"]
@@ -1315,7 +1311,6 @@ class L10nCoDianSelfService(models.AbstractModel):
             total_grouping_function_excluding_support_document
         )
         vals["tax_grouping_function"] = tax_grouping_function_excluding_support_document
-        return
 
     def _is_withholding(self, tax):
         """Check if a tax is a withholding (retention) tax."""
@@ -1370,7 +1365,6 @@ class L10nCoDianSelfService(models.AbstractModel):
 
         vals["total_grouping_function"] = total_grouping_function
         vals["tax_grouping_function"] = tax_grouping_function
-        return
 
     def _get_cufe_cude_cuds(self, document_node, vals):
         invoice = vals["invoice"]
@@ -1470,7 +1464,6 @@ class L10nCoDianSelfService(models.AbstractModel):
         document_node["cac:AccountingSupplierParty"]["cbc:AdditionalAccountID"] = {
             "_text": "1" if partner.is_company else "2"
         }
-        return
 
     def _add_invoice_accounting_customer_party_nodes(self, document_node, vals):
         super()._add_invoice_accounting_customer_party_nodes(document_node, vals)
@@ -1486,7 +1479,6 @@ class L10nCoDianSelfService(models.AbstractModel):
                 "cbc:FirstName": {"_text": commercial.name or ""},
                 "cbc:FamilyName": {"_text": commercial.name or ""},
             }
-        return
 
     def _add_invoice_payment_means_nodes(self, document_node, vals):
         invoice = vals["invoice"]
@@ -1496,7 +1488,6 @@ class L10nCoDianSelfService(models.AbstractModel):
             "cbc:PaymentDueDate": {"_text": invoice.invoice_date_due},
             "cbc:PaymentID": {"_text": invoice.payment_reference or invoice.name},
         }
-        return
 
     def _fill_cufe_cude_cuds(self, document_node, vals):
         invoice = vals["invoice"]
@@ -1523,7 +1514,6 @@ class L10nCoDianSelfService(models.AbstractModel):
                     else ""
                 },
             }
-        return
 
     def _get_address_node(self, vals):
         partner = vals["partner"]
@@ -1896,7 +1886,6 @@ class L10nCoDianSelfService(models.AbstractModel):
                 },
             }
         )
-        return
 
     def _get_tax_subtotal_node(self, vals):
         tax_details = vals["tax_details"]
@@ -1958,7 +1947,6 @@ class L10nCoDianSelfService(models.AbstractModel):
         uom = base_line["product_uom_id"].unece_code_id.code or "94"
         quantity_tag = self._get_tags_for_document_type(vals)["line_quantity"]
         line_node[quantity_tag]["unitCode"] = uom
-        return
 
     def _add_invoice_line_note_nodes(self, line_node, vals):
         invoice = vals["invoice"]
@@ -1968,7 +1956,6 @@ class L10nCoDianSelfService(models.AbstractModel):
                 "_text": f"Contrato de servicios AIU por \
 Concepto de: {base_line['product_id'].name}"
             }
-        return
 
     def _add_invoice_line_period_nodes(self, line_node, vals):
         super()._add_invoice_line_period_nodes(line_node, vals)
@@ -1981,7 +1968,6 @@ Concepto de: {base_line['product_id'].name}"
                 "cbc:DescriptionCode": {"_text": 1},
                 "cbc:Description": {"_text": "Por operación"},
             }
-        return
 
     def _add_document_line_tax_total_nodes(self, line_node, vals):
         base_unit_measure_by_grouping_key = defaultdict(float)
@@ -2047,7 +2033,6 @@ Concepto de: {base_line['product_id'].name}"
         ]
         if withholding_nodes:
             line_node["cac:WithholdingTaxTotal"] = withholding_nodes
-        return
 
     def _add_invoice_line_item_nodes(self, line_node, vals):
         super()._add_invoice_line_item_nodes(line_node, vals)
@@ -2103,7 +2088,6 @@ Concepto de: {base_line['product_id'].name}"
                     "schemeName": "GTIN",
                 }
             }
-        return
 
     def _get_line_discount_allowance_charge_node(self, vals):
         discount_node = super()._get_line_discount_allowance_charge_node(vals)
@@ -2126,7 +2110,6 @@ Concepto de: {base_line['product_id'].name}"
             "_text": base_line["quantity"],
             "unitCode": uom,
         }
-        return
 
     def _get_document_nsmap(self, vals):
         nsmap = super()._get_document_nsmap(vals)

@@ -27,7 +27,7 @@
         </field>
     </record>
 
-    <record model="ir.ui.view" id="view_l10n_co_tax_type_list">
+    <record id="view_l10n_co_tax_type_list" model="ir.ui.view">
         <field name="name">view_l10n_co_tax_type_list</field>
         <field name="model">l10n_co.tax.type</field>
         <field name="arch" type="xml">
@@ -40,7 +40,7 @@
         </field>
     </record>
 
-    <record model="ir.actions.act_window" id="l10n_co_tax_type_action_window">
+    <record id="l10n_co_tax_type_action_window" model="ir.actions.act_window">
         <field name="name">Tipo de impuesto</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">l10n_co.tax.type</field>

@@ -23,7 +23,7 @@
         </field>
     </record>
 
-    <record model="ir.ui.view" id="view_unece_uom_code_list">
+    <record id="view_unece_uom_code_list" model="ir.ui.view">
         <field name="name">view_unece_uom_code_list</field>
         <field name="model">unece.uom.code</field>
         <field name="arch" type="xml">
@@ -34,7 +34,7 @@
         </field>
     </record>
 
-    <record model="ir.actions.act_window" id="unece_uom_code_action_window">
+    <record id="unece_uom_code_action_window" model="ir.actions.act_window">
         <field name="name">Códigos UNCEFACT</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">unece.uom.code</field>

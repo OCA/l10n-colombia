@@ -542,6 +542,6 @@ demostración para factura {move.name}</b:StatusMessage>
             move.message_post(
                 body=Markup(
                     f"""<p class='text-danger'>[RADIAN] EDI - DIAN
-                    <br/>Error al procesar respuesta: {str(e)}</p>"""
+                    <br/>Error al procesar respuesta: {e!s}</p>"""
                 ),
             )

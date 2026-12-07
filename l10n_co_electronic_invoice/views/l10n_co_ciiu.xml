@@ -26,7 +26,7 @@
         </field>
     </record>
 
-    <record model="ir.ui.view" id="view_l10n_co_ciiu_list">
+    <record id="view_l10n_co_ciiu_list" model="ir.ui.view">
         <field name="name">view_l10n_co_ciiu_list</field>
         <field name="model">l10n_co.ciiu</field>
         <field name="arch" type="xml">
@@ -38,7 +38,7 @@
         </field>
     </record>
 
-    <record model="ir.actions.act_window" id="l10n_co_ciiu_action_window">
+    <record id="l10n_co_ciiu_action_window" model="ir.actions.act_window">
         <field name="name">Clasificación de Actividades Económicas CIIU</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">l10n_co.ciiu</field>

@@ -193,7 +193,7 @@ class AccountJournal(models.Model):
             self.message_post(
                 body=Markup(
                     f"""<p class='text-danger'>[ERROR] EDI - DIAN
-                    <br/>Error al consultar rangos de numeración: <b>{str(e)}</b></p>"""
+                    <br/>Error al consultar rangos de numeración: <b>{e!s}</b></p>"""
                 ),
             )
             raise UserError(

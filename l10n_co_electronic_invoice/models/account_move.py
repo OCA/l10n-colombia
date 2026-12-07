@@ -132,10 +132,10 @@ class AccountMove(models.Model):
     def _compute_show_reset_to_draft_button(self):
         super()._compute_show_reset_to_draft_button()
         for move in self.filtered(
-            lambda m: m.move_type
-            in ("out_invoice", "out_refund", "in_invoice", "in_refund")
-            and m.l10n_latam_use_documents
+            lambda m: (
+                m.move_type in ("out_invoice", "out_refund", "in_invoice", "in_refund")
+                and m.l10n_latam_use_documents
+            )
         ):
             if move.l10n_co_dian_status in ("sent", "accepted"):
                 move.show_reset_to_draft_button = False
-        return

@@ -31,7 +31,7 @@
         </field>
     </record>
 
-    <record model="ir.ui.view" id="view_product_unspsc_list">
+    <record id="view_product_unspsc_list" model="ir.ui.view">
         <field name="name">view_product_unspsc_list</field>
         <field name="model">product.unspsc</field>
         <field name="arch" type="xml">
@@ -48,7 +48,7 @@
         </field>
     </record>
 
-    <record model="ir.actions.act_window" id="product_unspsc_action_window">
+    <record id="product_unspsc_action_window" model="ir.actions.act_window">
         <field name="name">UNSPSC</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">product.unspsc</field>

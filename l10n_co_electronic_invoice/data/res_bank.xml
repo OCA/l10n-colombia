@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!--
     Copyright (C) 2025 IKU Solutions - Yan Chirino <yan.chirino@iku.solutions>
     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 -->
 <odoo noupdate="1">
-    <record model="res.bank" id="l10n_co_bank_1">
+    <record id="l10n_co_bank_1" model="res.bank">
         <field name="name">Banco Agrario De Colombia S.A.</field>
         <field name="street" />
         <field name="zip" />
@@ -16,7 +16,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_2">
+    <record id="l10n_co_bank_2" model="res.bank">
         <field name="name">Banco AV Villas S.A.</field>
         <field name="street" />
         <field name="zip" />
@@ -28,7 +28,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_3">
+    <record id="l10n_co_bank_3" model="res.bank">
         <field name="name">Banco Bilbao Vizcaya Argentaria Colombia S.A.</field>
         <field name="street" />
         <field name="zip" />
@@ -40,7 +40,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_4">
+    <record id="l10n_co_bank_4" model="res.bank">
         <field name="name">Banco Caja Social S.A.</field>
         <field name="street" />
         <field name="zip" />
@@ -52,7 +52,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_5">
+    <record id="l10n_co_bank_5" model="res.bank">
         <field name="name">Banco Colpatria S.A.</field>
         <field name="street" />
         <field name="zip" />
@@ -64,7 +64,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_6">
+    <record id="l10n_co_bank_6" model="res.bank">
         <field name="name">Banco Davivienda S.A.</field>
         <field name="street" />
         <field name="zip" />
@@ -76,7 +76,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_7">
+    <record id="l10n_co_bank_7" model="res.bank">
         <field name="name">Banco De Bogota S.A.</field>
         <field name="street" />
         <field name="zip" />
@@ -88,7 +88,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_8">
+    <record id="l10n_co_bank_8" model="res.bank">
         <field name="name">Banco De Occidente</field>
         <field name="street" />
         <field name="zip" />
@@ -100,7 +100,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_9">
+    <record id="l10n_co_bank_9" model="res.bank">
         <field name="name">Banco Falabella S.A.</field>
         <field name="street" />
         <field name="zip" />
@@ -112,7 +112,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_10">
+    <record id="l10n_co_bank_10" model="res.bank">
         <field name="name">Banco GNB Sudameris</field>
         <field name="street" />
         <field name="zip" />
@@ -124,7 +124,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_11">
+    <record id="l10n_co_bank_11" model="res.bank">
         <field name="name">Banco Pichincha S.A.</field>
         <field name="street" />
         <field name="zip" />
@@ -136,7 +136,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_12">
+    <record id="l10n_co_bank_12" model="res.bank">
         <field name="name">Banco Popular S.A.</field>
         <field name="street" />
         <field name="zip" />
@@ -148,7 +148,7 @@
         <field name="active" eval="True" />
     </record>
 
-    <record model="res.bank" id="l10n_co_bank_13">
+    <record id="l10n_co_bank_13" model="res.bank">
         <field name="name">Bancolombia S.A.</field>
         <field name="street" />
         <field name="zip" />

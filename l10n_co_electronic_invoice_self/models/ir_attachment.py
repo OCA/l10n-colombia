@@ -22,14 +22,16 @@ class IrAttachment(models.Model):
         formats = super()._get_edi_supported_formats()
         zip_format = {
             "format": "zip",
-            "check": lambda att: att.mimetype
-            in (
-                "application/zip",
-                "application/x-zip-compressed",
-                "application/octet-stream",
-            )
-            and att.name
-            and att.name.lower().endswith(".zip"),
+            "check": lambda att: (
+                att.mimetype
+                in (
+                    "application/zip",
+                    "application/x-zip-compressed",
+                    "application/octet-stream",
+                )
+                and att.name
+                and att.name.lower().endswith(".zip")
+            ),
             "decoder": self._decode_edi_zip,
         }
         formats.insert(-1, zip_format)

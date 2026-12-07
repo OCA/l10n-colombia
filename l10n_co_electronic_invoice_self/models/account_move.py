@@ -107,10 +107,12 @@ class AccountMove(models.Model):
     def _compute_l10n_latam_document_type(self):
         super()._compute_l10n_latam_document_type()
         for move in self.filtered(
-            lambda m: m.state == "draft"
-            and m.journal_id
-            and m.move_type in ("in_invoice", "in_refund")
-            and m.journal_id._is_support_document_type()
+            lambda m: (
+                m.state == "draft"
+                and m.journal_id
+                and m.move_type in ("in_invoice", "in_refund")
+                and m.journal_id._is_support_document_type()
+            )
         ):
             doc_types = move.l10n_latam_available_document_type_ids._origin
             if move.move_type == "in_refund":
@@ -119,7 +121,6 @@ class AccountMove(models.Model):
                 preferred = doc_types.filtered(lambda d: d.code == "05")
             if preferred and move.l10n_latam_document_type_id not in preferred:
                 move.l10n_latam_document_type_id = preferred[0]
-        return
 
     def _is_l10n_co_electronic_document_enabled(self):
         """Return True if the journal is configured for CO e-docs."""
