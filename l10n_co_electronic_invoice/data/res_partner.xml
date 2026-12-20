@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Copyright (C) 2025 IKU Solutions - Yan Chirino <yan.chirino@iku.solutions>
+    License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+-->
+<odoo noupdate="1">
+    <record id="buyer_not_identified" model="res.partner">
+        <field name="name">Consumidor Final</field>
+        <field name="country_id" ref="base.co" />
+        <field name="additional_identifiers" eval="{'CO_CC': '222222222222'}" />
+        <field name="l10n_co_regimen_fiscal">49</field>
+        <field
+            name="l10n_co_responsibility_ids"
+            eval="[(4, ref('l10n_co_electronic_invoice.type_responsibility_R_99_PN'))]"
+        />
+    </record>
+</odoo>
