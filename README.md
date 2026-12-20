@@ -18,7 +18,12 @@ l10n-colombia
 
 [//]: # (addons)
 
-This part will be replaced when running the oca-gen-addons-table script from OCA/maintainer-tools.
+Available addons
+----------------
+addon | version | maintainers | summary
+--- | --- | --- | ---
+[l10n_co_electronic_invoice](l10n_co_electronic_invoice/) | 20.0.1.0.0 |  | Campos y datos de pre-configuración para la Factura Electrónica en Colombia
+[l10n_co_electronic_invoice_self](l10n_co_electronic_invoice_self/) | 20.0.1.0.0 |  | Integración con la DIAN Colombia para la emisión de Facturas Electrónicas en modo de operación software propio
 
 [//]: # (end addons)
 
