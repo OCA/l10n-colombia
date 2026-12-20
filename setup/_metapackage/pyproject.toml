@@ -1,0 +1,12 @@
+[project]
+name = "odoo-addons-oca-l10n-colombia"
+version = "20.0.20261220.0"
+dependencies = [
+    "odoo-addon-l10n_co_electronic_invoice==20.0.*",
+    "odoo-addon-l10n_co_electronic_invoice_self==20.0.*",
+]
+classifiers=[
+    "Programming Language :: Python",
+    "Framework :: Odoo",
+    "Framework :: Odoo :: 20.0",
+]
