@@ -26,13 +26,11 @@ class AccountMove(models.Model):
         )
 
         withholding_line_id = move.line_ids.filtered(
-            lambda line: line.display_type == "tax"
-            and line.account_id.id == account_id.id
+            lambda line: line.display_type == "tax" and line.account_id == account_id
         )
-        if not product_lines:
-            if withholding_line_id:
-                withholding_line_id.unlink()
-                return
+        if not product_lines and withholding_line_id:
+            withholding_line_id.unlink()
+            return
 
         name = " ".join([f"[{move.name}]" if move.name else "", account_id.name or ""])
         values = {
@@ -58,22 +56,17 @@ class AccountMove(models.Model):
             withholding_line_id.write(values)
 
     def _get_l10n_co_withholding_advance_info(self, entry_type):
+        # Odoo 20 replaced get_param with typed getters.
         config_parameter = self.env["ir.config_parameter"].sudo()
-        enabled = bool(
-            config_parameter.get_param("l10n_co_withholding_advance.enabled")
-        )
+        enabled = config_parameter.get_bool("l10n_co_withholding_advance.enabled")
         if not enabled:
             return False, None, 0.0
 
-        account = int(
-            config_parameter.get_param(
-                f"l10n_co_withholding_advance.{entry_type}_account_id"
-            )
+        account = config_parameter.get_int(
+            f"l10n_co_withholding_advance.{entry_type}_account_id"
         )
         account_id = self.env["account.account"].sudo().browse(account)
-        percentage = float(
-            config_parameter.get_param("l10n_co_withholding_advance.rate")
-        )
+        percentage = config_parameter.get_float("l10n_co_withholding_advance.rate")
         return enabled, account_id, percentage
 
     @contextmanager
@@ -120,7 +113,7 @@ class AccountMove(models.Model):
 
     def _get_sync_stack(self, container):
         stack, update_containers = super()._get_sync_stack(container)
-        tax_container, invoice_container, misc_container = update_containers()
+        _tax_container, invoice_container, _misc_container = update_containers()
 
         stack.extend(
             [
