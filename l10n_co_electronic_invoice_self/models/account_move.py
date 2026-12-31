@@ -26,8 +26,16 @@ class AccountMove(models.Model):
             tree = file_data["xml_tree"]
             if self._is_l10n_co_dian_xml(tree):
                 if etree.QName(tree).localname == "AttachedDocument":
-                    file_data["xml_tree"] = self._ubl_parse_attached_document(tree)
-                return self.env["l10n_co.dian.self.service"]._import_invoice_l10n_co
+                    _content, tree = self._ubl_parse_attached_document(tree)
+                    if tree is None:
+                        return super()._get_edi_decoder(file_data, new=new)
+                    file_data["xml_tree"] = tree
+                return {
+                    "priority": 30,
+                    "decoder": self.env[
+                        "l10n_co.dian.self.service"
+                    ]._import_invoice_l10n_co,
+                }
         return super()._get_edi_decoder(file_data, new=new)
 
     @api.model

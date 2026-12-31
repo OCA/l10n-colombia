@@ -3,3 +3,5 @@
 from . import test_cufe_computation
 from . import test_xml_generation
 from . import test_response_processing
+from . import test_invoice_import
+from . import test_edi_decoder
