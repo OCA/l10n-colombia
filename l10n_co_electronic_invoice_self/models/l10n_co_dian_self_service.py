@@ -60,13 +60,13 @@ class L10nCoDianSelfService(models.AbstractModel):
         """
         ubl_builder = self.env["account.edi.xml.ubl_21"]
         result = ubl_builder._import_invoice_ubl_cii(invoice, file_data, new)
-        if not result:
+        if result:
             return result
 
         tree = file_data["xml_tree"]
         vals = {}
 
-        uuid_node = tree.find(".//{*}UUID")
+        uuid_node = tree.find("./{*}UUID")
         if uuid_node is not None and uuid_node.text:
             vals["l10n_co_edi_cufe_cude_ref"] = uuid_node.text.strip()
 
@@ -104,7 +104,7 @@ class L10nCoDianSelfService(models.AbstractModel):
         if vals:
             invoice.write(vals)
 
-        return True
+        return None
 
     # -------------------------------------------------------------------------
     # Public API
